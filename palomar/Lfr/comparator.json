@@ -22,6 +22,7 @@
     "LfrChallenge.mixing_delta",
     "LfrChallenge.mixing_delta_occurs",
     "LfrChallenge.strong_iff",
+    "LfrChallenge.strong_approx",
     "LfrChallenge.resolution_limit",
     "LfrChallenge.sizes_similar"
   ],

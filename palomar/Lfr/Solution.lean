@@ -199,11 +199,23 @@ theorem strong_iff [Nonempty V] {G : Network V} {c : V → C} {μ : ℝ} (hG : �
     (h : ∀ i, mixing G c i = μ) : IsStrong G c ↔ μ < 1 / 2 :=
   isStrong_iff hG h
 
+/-- When the `μ`-values of all nodes are within `1/k` of `μ`, `k` being the degree of the node, the
+communities are defined in the strong sense if `(1 - 2 μ) k > 2` for every node, and are not if
+`(2 μ - 1) k > 2` for some node. The remaining values of `μ`, around `1/2`, are not
+covered. -/
+theorem strong_approx {G : Network V} {c : V → C} {μ : ℝ}
+    (h : ∀ i, |mixing G c i - μ| ≤ 1 / degree G i) :
+    ((∀ i, 2 < (1 - 2 * μ) * degree G i) → IsStrong G c) ∧
+      ((∃ i, 2 < (2 * μ - 1) * degree G i) → ¬ IsStrong G c) :=
+  isStrong_of_abs_mixing_sub_le h
+
 /-- The resolution limit of modularity shows on the benchmark at arbitrarily small `μ`: there are
 simple graphs that satisfy the constraints on degrees and sizes, in which every node has the
 `μ`-value `μ < ε`, and whose natural partition `c` has a smaller modularity than a partition `f ∘ c`
-with fewer communities, which merges communities of `c`. (This does not say how many communities a
-partition of maximal modularity has.) -/
+with fewer communities, which merges communities of `c`. (In the instances that prove it, all degrees
+are equal, all communities have the same size, and the merged communities are the connected
+components. The statement does not say how many communities a partition of maximal modularity
+has.) -/
 theorem resolution_limit {ε : ℝ} (hε : 0 < ε) :
     ∃ (V C C' : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : Fintype C) (_ : DecidableEq C)
       (_ : Fintype C') (_ : DecidableEq C') (G : Network V) (c : V → C) (f : C → C') (μ : ℝ)

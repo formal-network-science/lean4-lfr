@@ -14,7 +14,8 @@ detection algorithms*, Physical Review E 78, 046110 (2008),
 The paper describes random graphs with planted communities, for testing algorithms that detect
 communities, and makes its mathematical claims in running text, without proofs. This file states
 them precisely, with `sorry` proofs, in Mathlib's vocabulary. A claim that is false as the text
-words it is stated in its closest correct form, next to an instance that shows what fails.
+words it, or that needs a condition the text does not state, is stated in its closest correct form,
+next to an instance that shows what fails.
 
 A network is a finite multiset of links, so that self-loops and multiple links, which the
 configuration model produces, are allowed; simple graphs are a special case. `c i` is the community
@@ -30,8 +31,8 @@ other communities.
   `step1_configuration`: the configuration model can join the stubs when the sum of the degrees is
   even, and it keeps the degrees.
 * **Step 3, the sizes.** The paper says that `smin > kmin` and `smax > kmax` ensure that a node of
-  any degree can be included in some community. `step3_included`: this holds when a community has
-  the size `smax`. `step3_not_ensured`: it can fail when `smax` is only the cutoff of the
+  any degree can be included in some community. `step3_included`: this holds when `smax` is the size
+  of a community. `step3_not_ensured`: it can fail when `smax` is only the cutoff of the
   distribution, for every mixing parameter `μ < 1`.
 * **Step 4, the assignment of the nodes to the communities.** `step4_stops_iff`: the procedure stops
   with probability 1 if and only if there is an assignment that satisfies its constraints;
@@ -56,7 +57,8 @@ other communities.
   `δ`-function. `mixing_delta`: it can be one only at a fraction `j/g`, with the greatest common
   divisor `g` of the degrees. `mixing_delta_occurs`: this happens.
 * **Tests** (Section III). `strong_iff`: when all `μ`-values are `μ`, the communities are defined in
-  the strong sense if and only if `μ < 1/2`. `resolution_limit`: there are benchmark graphs with
+  the strong sense if and only if `μ < 1/2`. `strong_approx`: the same for `μ`-values close to `μ`,
+  away from `1/2`. `resolution_limit`: there are benchmark graphs with
   arbitrarily small `μ` whose natural partition has a smaller modularity than a partition in which
   communities are merged. `sizes_similar`: the paper says that the communities are more similar to
   each other in size for larger `β`; the probability that two sizes, drawn independently, are equal
@@ -422,11 +424,23 @@ theorem strong_iff [Nonempty V] {G : Network V} {c : V → C} {μ : ℝ} (hG : �
     (h : ∀ i, mixing G c i = μ) : IsStrong G c ↔ μ < 1 / 2 := by
   sorry
 
+/-- When the `μ`-values of all nodes are within `1/k` of `μ`, `k` being the degree of the node, the
+communities are defined in the strong sense if `(1 - 2 μ) k > 2` for every node, and are not if
+`(2 μ - 1) k > 2` for some node. The remaining values of `μ`, around `1/2`, are not
+covered. -/
+theorem strong_approx {G : Network V} {c : V → C} {μ : ℝ}
+    (h : ∀ i, |mixing G c i - μ| ≤ 1 / degree G i) :
+    ((∀ i, 2 < (1 - 2 * μ) * degree G i) → IsStrong G c) ∧
+      ((∃ i, 2 < (2 * μ - 1) * degree G i) → ¬ IsStrong G c) := by
+  sorry
+
 /-- The resolution limit of modularity shows on the benchmark at arbitrarily small `μ`: there are
 simple graphs that satisfy the constraints on degrees and sizes, in which every node has the
 `μ`-value `μ < ε`, and whose natural partition `c` has a smaller modularity than a partition `f ∘ c`
-with fewer communities, which merges communities of `c`. (This does not say how many communities a
-partition of maximal modularity has.) -/
+with fewer communities, which merges communities of `c`. (In the instances that prove it, all degrees
+are equal, all communities have the same size, and the merged communities are the connected
+components. The statement does not say how many communities a partition of maximal modularity
+has.) -/
 theorem resolution_limit {ε : ℝ} (hε : 0 < ε) :
     ∃ (V C C' : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : Fintype C) (_ : DecidableEq C)
       (_ : Fintype C') (_ : DecidableEq C') (G : Network V) (c : V → C) (f : C → C') (μ : ℝ)

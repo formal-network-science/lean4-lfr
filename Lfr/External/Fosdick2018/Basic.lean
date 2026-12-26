@@ -9,7 +9,10 @@ Models with Fixed Degree Sequences*, SIAM Review 60, 315–355 (2018),
 <https://doi.org/10.1137/16M1087175>: double edge swaps lead from any graph to any other graph with
 the same degrees, and through simple graphs from a simple graph to a simple graph. The statements are
 proved from the theorems of
-[lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018). -/
+[lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018). For simple graphs the
+source refers to Taylor (1981) and other works, and the proof is the exchange argument of
+[lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012), which formalizes
+Taylor's theorem. -/
 
 @[expose] public section
 

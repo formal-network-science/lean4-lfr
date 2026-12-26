@@ -116,6 +116,7 @@ meta def paperResults : List (String × Name) :=
    ("mu:delta", ``Lfr.exists_eq_div_gcd),
    ("mu:delta-occurs", ``Lfr.exists_forall_mixing_eq),
    ("mu:strong", ``Lfr.isStrong_iff),
+   ("mu:strong-approx", ``Lfr.isStrong_of_abs_mixing_sub_le),
    ("resolution", ``Lfr.exists_modularity_lt),
    ("beta:similar", ``Lfr.sum_rpow_div_sq_lt)]
 
@@ -142,6 +143,7 @@ meta def solutionResults : List Name :=
    ``LfrChallenge.mixing_delta,
    ``LfrChallenge.mixing_delta_occurs,
    ``LfrChallenge.strong_iff,
+   ``LfrChallenge.strong_approx,
    ``LfrChallenge.resolution_limit,
    ``LfrChallenge.sizes_similar]
 

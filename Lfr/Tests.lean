@@ -26,6 +26,31 @@ theorem isStrong_iff [Nonempty V] {G : Network V} {c : V → C} {μ : ℝ} (hG :
     constructor <;> intro h <;> linarith
   exact ⟨fun hs => (key (Classical.arbitrary V)).1 (hs _), fun hμ i => (key i).2 hμ⟩
 
+/-- **The border of the strong sense, with approximate values** (`mu:strong-approx`): when the
+`μ`-value of every node of degree `k` is within `1/k` of `μ`, the communities are defined in the strong
+sense if `(1 - 2 μ) k > 2` for every node, and are not if `(2 μ - 1) k > 2` for some node. -/
+theorem isStrong_of_abs_mixing_sub_le {G : Network V} {c : V → C} {μ : ℝ}
+    (h : ∀ i, |mixing G c i - μ| ≤ 1 / degree G i) :
+    ((∀ i, 2 < (1 - 2 * μ) * degree G i) → IsStrong G c) ∧
+      ((∃ i, 2 < (2 * μ - 1) * degree G i) → ¬ IsStrong G c) := by
+  have key : ∀ i, 0 < (degree G i : ℝ) →
+      |(externalDegree G c i : ℝ) - μ * degree G i| ≤ 1 := fun i hi => by
+    rw [externalDegree_eq_mixing_mul G c i, ← sub_mul, abs_mul, abs_of_pos hi]
+    exact (le_div_iff₀ hi).1 (h i)
+  have pos : ∀ {x : ℝ} {i}, 2 < x * degree G i → 0 < (degree G i : ℝ) := fun {x i} hx =>
+    (Nat.cast_nonneg _).lt_of_ne fun h0 => by rw [← h0, mul_zero] at hx; linarith
+  have hin : ∀ i, (internalDegree G c i : ℝ) = degree G i - externalDegree G c i := fun i => by
+    rw [internalDegree_eq_one_sub_mixing_mul G c i, externalDegree_eq_mixing_mul G c i]; ring
+  refine ⟨fun hs i => ?_, fun ⟨i, hi⟩ hs => ?_⟩
+  · have h1 := (abs_le.1 (key i (pos (hs i)))).2
+    have h2 := hs i
+    rw [← Nat.cast_lt (α := ℝ), hin]
+    linarith
+  · have h1 := (abs_le.1 (key i (pos hi))).1
+    have h2 : (externalDegree G c i : ℝ) < internalDegree G c i := by exact_mod_cast hs i
+    rw [hin] at h2
+    linarith
+
 /-! ### The resolution limit -/
 
 /-- The nodes of the instance: `t` pairs of communities, each of `r` pairs of nodes. -/
@@ -158,7 +183,8 @@ degrees and sizes, in which every node has the same `μ`-value `μ`, as small as
 natural partition has a smaller modularity than a partition that merges communities. The paper
 observes this in its computations; the instance has `r` pairs of communities of `2r` nodes, each
 missing a perfect matching to be complete, with one link from each node to the other community of the
-pair, so that `μ = 1 / (2r - 1)`. -/
+pair, so that `μ = 1 / (2r - 1)`. All degrees are equal, all communities have the same size, and the
+merged communities are, for `r ≥ 2`, the connected components. -/
 theorem exists_modularity_lt {ε : ℝ} (hε : 0 < ε) :
     ∃ (V C C' : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : Fintype C) (_ : DecidableEq C)
       (_ : Fintype C') (_ : DecidableEq C') (G : Network V) (c : V → C) (f : C → C') (μ : ℝ)
