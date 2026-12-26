@@ -168,8 +168,8 @@ theorem step5_not_ensured {n : ℕ} (hn : 0 < n) :
 
 /-! ### Section II: the distribution of the `μ`-values -/
 
-/-- The possible `μ`-values of a node of degree `k` are the fractions `j/k`, and two different ones, in
-two networks or for two partitions, are at least `1/k` apart. -/
+/-- The possible `μ`-values of a node of degree `k` are among the fractions `j/k`, and two different ones,
+in two networks or for two partitions, are at least `1/k` apart. -/
 theorem mixing_values (G : Network V) (c : V → C) (i : V) :
     (∃ j ≤ degree G i, mixing G c i = j / degree G i) ∧
       ∀ (H : Network V) (c' : V → C), degree H i = degree G i → mixing G c i ≠ mixing H c' i →
@@ -184,10 +184,11 @@ theorem mixing_delta [Fintype V] [Nonempty V] {G : Network V} {c : V → C} {μ 
     ∃ j ≤ univ.gcd (degree G), μ = j / univ.gcd (degree G) :=
   exists_eq_div_gcd hG h
 
-/-- The `μ`-values of all nodes can be equal, to a number other than 0 and 1: in a simple graph on four
-nodes of degree 2, with two communities of two nodes, they are all `1/2`. -/
-theorem mixing_delta_occurs : ∃ (G : Network (Fin 4)) (c : Fin 4 → Fin 2), IsSimple G ∧
-    (∀ i, degree G i = 2) ∧ (∀ r, size c r = 2) ∧ ∀ i, mixing G c i = 1 / 2 :=
+/-- The `μ`-values of all nodes can be equal, to a number other than 0 and 1: there is a simple graph
+with two communities, satisfying the constraints on degrees and sizes, in which they are all
+`1/2`. -/
+theorem mixing_delta_occurs : ∃ (G : Network (Fin 8)) (c : Fin 8 → Fin 2), IsSimple G ∧
+    IsDraw 2 2 4 4 (degree G) (size c) ∧ ∀ i, mixing G c i = 1 / 2 :=
   exists_forall_mixing_eq
 
 /-! ### Section III: the tests -/
@@ -213,13 +214,15 @@ theorem resolution_limit {ε : ℝ} (hε : 0 < ε) :
       modularity G c < modularity G (f ∘ c) :=
   exists_modularity_lt hε
 
-/-- The sizes of the communities concentrate at the minimal size as the exponent `β` grows: for every
-`x` below the maximal size, the probability that a community has at most `x` nodes, under the power
-law on the integers between `smin` and `smax`, is larger for a larger exponent. -/
-theorem sizes_concentrate {smin smax x : ℕ} (h0 : 0 < smin) (hx : smin ≤ x) (hx' : x < smax)
-    {β β' : ℝ} (hβ : β < β') :
-    (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β)) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β) <
-      (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β')) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β') :=
-  sum_rpow_div_lt h0 hx hx' hβ
+/-- The communities are more similar to each other in size for a larger exponent `β`: the probability
+that two sizes, drawn independently from the power law on the integers between `smin` and `smax`, are
+equal is larger. (The size `s` has probability `s ^ (-β) / ∑ t, t ^ (-β)`, and the probability of
+equal sizes is the sum of the squares.) The paper does not say how it measures similarity. -/
+theorem sizes_similar {smin smax : ℕ} (h0 : 0 < smin) (hlt : smin < smax) {β β' : ℝ}
+    (hβ : 0 ≤ β) (hββ' : β < β') :
+    (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β)) ^ 2) / (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β)) ^ 2 <
+      (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β')) ^ 2) /
+        (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β')) ^ 2 :=
+  sum_rpow_div_sq_lt h0 hlt hβ hββ'
 
 end LfrChallenge

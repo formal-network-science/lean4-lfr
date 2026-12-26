@@ -115,7 +115,7 @@ meta def paperResults : List (String × Name) :=
    ("mu:delta-occurs", ``Lfr.exists_forall_mixing_eq),
    ("mu:strong", ``Lfr.isStrong_iff),
    ("resolution", ``Lfr.exists_modularity_lt),
-   ("beta:similar", ``Lfr.sum_rpow_div_lt)]
+   ("beta:similar", ``Lfr.sum_rpow_div_sq_lt)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/Lfr/comparator.json`), as the Solution restates them. -/
@@ -141,7 +141,7 @@ meta def solutionResults : List Name :=
    ``LfrChallenge.mixing_delta_occurs,
    ``LfrChallenge.strong_iff,
    ``LfrChallenge.resolution_limit,
-   ``LfrChallenge.sizes_concentrate]
+   ``LfrChallenge.sizes_similar]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

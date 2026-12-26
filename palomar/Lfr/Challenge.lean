@@ -35,8 +35,9 @@ other communities.
   distribution, for every mixing parameter `μ < 1`.
 * **Step 4, the assignment of the nodes to the communities.** `step4_stops_iff`: the procedure stops
   with probability 1 if and only if there is an assignment that satisfies its constraints;
-  `step4_stops`: the probability that it has not stopped then decays geometrically, whichever
-  homeless node is placed at each step; `step4_result`: what it ends with is such an assignment.
+  `step4_stops`: the probability that it has not stopped then decays geometrically, for every rule
+  that chooses the homeless node to place from the number of steps made and the current state;
+  `step4_result`: what it ends with is such an assignment.
   `step4_admissible_iff`: one exists if and only if, for each `t`, the communities of size above `t`
   have room for the nodes of internal degree at least `t`. `step4_may_fail`: convergence can be
   impossible although every constraint of the paper holds.
@@ -45,8 +46,9 @@ other communities.
   simple graph, with the same degrees. The paper says that the share `μ` of the external links can be
   set with good approximation (it writes the ratio between external and internal degree, which is
   `μ / (1 - μ)` for the `μ` of its step 2). `step5_approximation`: the `μ`-value of every node of
-  degree `k` can be brought within `1/k` of `μ`, without self-loops, if the communities are somewhat
-  larger than the internal degrees and none has about half of the external link ends.
+  degree `k` can be brought within `1/k` of `μ`, in a network without self-loops but perhaps with
+  multiple links, if the internal degrees are at least 2 and somewhat smaller than the communities,
+  and no community has about half of the external link ends.
   `step5_not_ensured`: without the last condition the error can be at least `μ/2` for some node,
   however the network is rewired.
 * **The `μ`-values.** `mixing_values`: those of a node of degree `k` are among `0, 1/k, …, 1`, so that
@@ -56,9 +58,9 @@ other communities.
 * **Tests** (Section III). `strong_iff`: when all `μ`-values are `μ`, the communities are defined in
   the strong sense if and only if `μ < 1/2`. `resolution_limit`: there are benchmark graphs with
   arbitrarily small `μ` whose natural partition has a smaller modularity than a partition in which
-  communities are merged. `sizes_concentrate`: the paper says that the communities are more similar
-  to each other in size for larger `β`; for every `x`, the share of the communities with at most `x`
-  nodes grows with `β`. -/
+  communities are merged. `sizes_similar`: the paper says that the communities are more similar to
+  each other in size for larger `β`; the probability that two sizes, drawn independently, are equal
+  grows with `β`. -/
 
 @[expose] public section
 
@@ -389,8 +391,8 @@ theorem step5_not_ensured {n : ℕ} (hn : 0 < n) :
 
 /-! ### Section II: the distribution of the `μ`-values -/
 
-/-- The possible `μ`-values of a node of degree `k` are the fractions `j/k`, and two different ones, in
-two networks or for two partitions, are at least `1/k` apart. -/
+/-- The possible `μ`-values of a node of degree `k` are among the fractions `j/k`, and two different ones,
+in two networks or for two partitions, are at least `1/k` apart. -/
 theorem mixing_values (G : Network V) (c : V → C) (i : V) :
     (∃ j ≤ degree G i, mixing G c i = j / degree G i) ∧
       ∀ (H : Network V) (c' : V → C), degree H i = degree G i → mixing G c i ≠ mixing H c' i →
@@ -405,10 +407,11 @@ theorem mixing_delta [Fintype V] [Nonempty V] {G : Network V} {c : V → C} {μ 
     ∃ j ≤ univ.gcd (degree G), μ = j / univ.gcd (degree G) := by
   sorry
 
-/-- The `μ`-values of all nodes can be equal, to a number other than 0 and 1: in a simple graph on four
-nodes of degree 2, with two communities of two nodes, they are all `1/2`. -/
-theorem mixing_delta_occurs : ∃ (G : Network (Fin 4)) (c : Fin 4 → Fin 2), IsSimple G ∧
-    (∀ i, degree G i = 2) ∧ (∀ r, size c r = 2) ∧ ∀ i, mixing G c i = 1 / 2 := by
+/-- The `μ`-values of all nodes can be equal, to a number other than 0 and 1: there is a simple graph
+with two communities, satisfying the constraints on degrees and sizes, in which they are all
+`1/2`. -/
+theorem mixing_delta_occurs : ∃ (G : Network (Fin 8)) (c : Fin 8 → Fin 2), IsSimple G ∧
+    IsDraw 2 2 4 4 (degree G) (size c) ∧ ∀ i, mixing G c i = 1 / 2 := by
   sorry
 
 /-! ### Section III: the tests -/
@@ -434,13 +437,15 @@ theorem resolution_limit {ε : ℝ} (hε : 0 < ε) :
       modularity G c < modularity G (f ∘ c) := by
   sorry
 
-/-- The sizes of the communities concentrate at the minimal size as the exponent `β` grows: for every
-`x` below the maximal size, the probability that a community has at most `x` nodes, under the power
-law on the integers between `smin` and `smax`, is larger for a larger exponent. -/
-theorem sizes_concentrate {smin smax x : ℕ} (h0 : 0 < smin) (hx : smin ≤ x) (hx' : x < smax)
-    {β β' : ℝ} (hβ : β < β') :
-    (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β)) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β) <
-      (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β')) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β') := by
+/-- The communities are more similar to each other in size for a larger exponent `β`: the probability
+that two sizes, drawn independently from the power law on the integers between `smin` and `smax`, are
+equal is larger. (The size `s` has probability `s ^ (-β) / ∑ t, t ^ (-β)`, and the probability of
+equal sizes is the sum of the squares.) The paper does not say how it measures similarity. -/
+theorem sizes_similar {smin smax : ℕ} (h0 : 0 < smin) (hlt : smin < smax) {β β' : ℝ}
+    (hβ : 0 ≤ β) (hββ' : β < β') :
+    (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β)) ^ 2) / (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β)) ^ 2 <
+      (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β')) ^ 2) /
+        (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β')) ^ 2 := by
   sorry
 
 end LfrChallenge

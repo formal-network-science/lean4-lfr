@@ -23,7 +23,7 @@
     "LfrChallenge.mixing_delta_occurs",
     "LfrChallenge.strong_iff",
     "LfrChallenge.resolution_limit",
-    "LfrChallenge.sizes_concentrate"
+    "LfrChallenge.sizes_similar"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -12,8 +12,8 @@ open Finset
 
 variable {V C : Type*} [DecidableEq V] [DecidableEq C]
 
-/-- **The possible `μ`-values** (`mu:values`): those of a node of degree `k` are the `k + 1` fractions
-`j / k`. -/
+/-- **The possible `μ`-values** (`mu:values`): those of a node of degree `k` are among the `k + 1`
+fractions `j / k`. -/
 theorem exists_mixing_eq (G : Network V) (c : V → C) (i : V) :
     ∃ j ≤ degree G i, mixing G c i = j / degree G i :=
   ⟨_, externalDegree_le G c i, rfl⟩
@@ -87,16 +87,21 @@ theorem exists_eq_div_gcd [Fintype V] [Nonempty V] {G : Network V} {c : V → C}
   rw [hprod, one_mul] at h1
   exact_mod_cast h1
 
-/-- **The distribution of the `μ`-values can be a `δ`-function** (`mu:delta-occurs`): in the cycle on four
-nodes, split into two pairs of neighbors, every node has the `μ`-value `1/2`. -/
-theorem exists_forall_mixing_eq : ∃ (G : Network (Fin 4)) (c : Fin 4 → Fin 2), IsSimple G ∧
-    (∀ i, degree G i = 2) ∧ (∀ r, size c r = 2) ∧ ∀ i, mixing G c i = 1 / 2 := by
-  refine ⟨{s(0, 1), s(1, 2), s(2, 3), s(3, 0)}, ![0, 0, 1, 1], ⟨by decide, by decide⟩, by decide,
-    by decide, fun i => ?_⟩
-  have h1 : ∀ i : Fin 4, degree {s(0, 1), s(1, 2), s(2, 3), s(3, 0)} i = 2 := by decide
-  have h2 : ∀ i : Fin 4, externalDegree {s(0, 1), s(1, 2), s(2, 3), s(3, 0)}
-      (![0, 0, 1, 1] : Fin 4 → Fin 2) i = 1 := by decide
-  rw [mixing, h1, h2]
-  norm_num
+/-- **The distribution of the `μ`-values can be a `δ`-function** (`mu:delta-occurs`): in a cycle on eight
+nodes, with two communities of four nodes that satisfy the constraints on degrees and sizes, every
+node has the `μ`-value `1/2`. -/
+theorem exists_forall_mixing_eq : ∃ (G : Network (Fin 8)) (c : Fin 8 → Fin 2), IsSimple G ∧
+    IsDraw 2 2 4 4 (degree G) (size c) ∧ ∀ i, mixing G c i = 1 / 2 := by
+  set G : Network (Fin 8) := {s(0, 1), s(1, 4), s(4, 5), s(5, 2), s(2, 3), s(3, 6), s(6, 7), s(7, 0)}
+    with hG
+  have h1 : ∀ i, degree G i = 2 := by rw [hG]; decide
+  have h2 : ∀ i, externalDegree G (![0, 0, 0, 0, 1, 1, 1, 1] : Fin 8 → Fin 2) i = 1 := by
+    rw [hG]; decide
+  refine ⟨G, ![0, 0, 0, 0, 1, 1, 1, 1], ⟨by rw [hG]; decide, by rw [hG]; decide⟩,
+    ⟨two_pos, fun i => by rw [h1]; exact ⟨le_rfl, le_rfl⟩, ?_, by decide, by decide, by decide,
+      by decide⟩, fun i => ?_⟩
+  · rw [sum_degree]; exact even_two_mul _
+  · rw [mixing, h1, h2]
+    norm_num
 
 end Lfr

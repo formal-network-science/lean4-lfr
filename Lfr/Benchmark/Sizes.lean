@@ -102,42 +102,105 @@ theorem not_ensured {μ : ℝ} (hμ : μ < 1) :
     push_cast
     nlinarith
 
-/-- **The exponent of the sizes** (`beta:similar`): the paper says that the communities are more
-similar to each other in size for larger `β`. In the sense proved here, the sizes concentrate at the
-minimal one: the probability that a community has at most `x` nodes grows with `β`, for every `x`
-below the maximal size. -/
-theorem sum_rpow_div_lt {smin smax x : ℕ} (h0 : 0 < smin) (hx : smin ≤ x) (hx' : x < smax)
-    {β β' : ℝ} (hβ : β < β') :
-    (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β)) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β) <
-      (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β')) / ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β') := by
-  have hpos : ∀ (γ : ℝ), ∀ s ∈ Icc smin smax, 0 < (s : ℝ) ^ (-γ) := fun γ s hs =>
-    Real.rpow_pos_of_pos (by exact_mod_cast h0.trans_le (mem_Icc.1 hs).1) _
-  have hsplit : ∀ γ : ℝ, ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-γ) =
-      ∑ s ∈ Icc smin x, (s : ℝ) ^ (-γ) + ∑ s ∈ Ioc x smax, (s : ℝ) ^ (-γ) := fun γ => by
-    rw [← sum_union (disjoint_left.2 fun a h1 h2 => by
-      rw [mem_Icc] at h1; rw [mem_Ioc] at h2; omega)]
-    congr 1
-    ext a
-    simp only [mem_union, mem_Icc, mem_Ioc]
-    omega
-  have hne : (Icc smin smax).Nonempty := ⟨smin, mem_Icc.2 ⟨le_rfl, by omega⟩⟩
-  rw [div_lt_div_iff₀ (sum_pos (hpos β) hne) (sum_pos (hpos β') hne), hsplit, hsplit, mul_add,
-    mul_add, mul_comm (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β')) (∑ s ∈ Icc smin x, (s : ℝ) ^ (-β)),
-    add_lt_add_iff_left, sum_mul_sum, sum_mul_sum]
-  refine sum_lt_sum_of_nonempty ⟨x, mem_Icc.2 ⟨hx, le_rfl⟩⟩ fun s hs =>
-    sum_lt_sum_of_nonempty ⟨smax, mem_Ioc.2 ⟨hx', le_rfl⟩⟩ fun t ht => ?_
-  have hs0 : (0 : ℝ) < s := by exact_mod_cast h0.trans_le (mem_Icc.1 hs).1
-  have hst : (s : ℝ) < t := by
-    exact_mod_cast (mem_Icc.1 hs).2.trans_lt (mem_Ioc.1 ht).1
-  have ht0 := hs0.trans hst
-  have h2 : (s : ℝ) ^ (β' - β) < (t : ℝ) ^ (β' - β) :=
-    Real.rpow_lt_rpow hs0.le hst (by linarith)
-  have h3 : (s : ℝ) ^ (-β) = s ^ (-β') * s ^ (β' - β) := by
-    rw [← Real.rpow_add hs0]; congr 1; ring
-  have h4 : (t : ℝ) ^ (-β) = t ^ (-β') * t ^ (β' - β) := by
-    rw [← Real.rpow_add ht0]; congr 1; ring
-  rw [h3, h4]
-  have h5 : 0 < (s : ℝ) ^ (-β') * (t : ℝ) ^ (-β') := by positivity
-  nlinarith
+/-! ### The exponent of the sizes -/
+
+/-- The sums `Z(a) = ∑ s ^ (-a)` over a range of positive integers are strictly logarithmically convex:
+`Z(a + h) / Z(a)` increases with `a`, for `h > 0`. -/
+theorem sum_rpow_mul_sum_rpow_lt {smin smax : ℕ} (h0 : 0 < smin) (hlt : smin < smax) {a b h : ℝ}
+    (hab : a < b) (hh : 0 < h) :
+    (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-(a + h))) * ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-b) <
+      (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-a)) * ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-(b + h)) := by
+  have hpos : ∀ s ∈ Icc smin smax, (0 : ℝ) < s := fun s hs => by
+    exact_mod_cast h0.trans_le (mem_Icc.1 hs).1
+  -- twice the difference is a sum of products of two differences of the same sign
+  have key : ∀ s ∈ Icc smin smax, ∀ t ∈ Icc smin smax, s ≠ t →
+      0 < ((s : ℝ) ^ (-a) * t ^ (-b) - t ^ (-a) * s ^ (-b)) * ((t : ℝ) ^ (-h) - s ^ (-h)) := by
+    have hlt' : ∀ s ∈ Icc smin smax, ∀ t ∈ Icc smin smax, s < t →
+        0 < ((s : ℝ) ^ (-a) * t ^ (-b) - t ^ (-a) * s ^ (-b)) * ((t : ℝ) ^ (-h) - s ^ (-h)) := by
+      intro s hs t ht hst
+      have hs0 := hpos s hs
+      have ht0 := hpos t ht
+      have hst' : (s : ℝ) < t := by exact_mod_cast hst
+      have h1 : (t : ℝ) ^ (-h) < s ^ (-h) := Real.rpow_lt_rpow_of_neg hs0 hst' (by linarith)
+      have h2 : (t : ℝ) ^ (-(b - a)) < s ^ (-(b - a)) :=
+        Real.rpow_lt_rpow_of_neg hs0 hst' (by linarith)
+      have h3 : (s : ℝ) ^ (-b) = s ^ (-a) * s ^ (-(b - a)) := by
+        rw [← Real.rpow_add hs0]; congr 1; ring
+      have h4 : (t : ℝ) ^ (-b) = t ^ (-a) * t ^ (-(b - a)) := by
+        rw [← Real.rpow_add ht0]; congr 1; ring
+      have h5 : 0 < (s : ℝ) ^ (-a) * t ^ (-a) := by positivity
+      refine mul_pos_of_neg_of_neg ?_ (by linarith)
+      rw [h3, h4]
+      nlinarith
+    intro s hs t ht hst
+    rcases lt_or_gt_of_ne hst with h | h
+    · exact hlt' s hs t ht h
+    · have := hlt' t ht s hs h
+      nlinarith
+  have hsum : 0 < ∑ s ∈ Icc smin smax, ∑ t ∈ Icc smin smax,
+      ((s : ℝ) ^ (-a) * t ^ (-b) - t ^ (-a) * s ^ (-b)) * ((t : ℝ) ^ (-h) - s ^ (-h)) := by
+    have hnn : ∀ s ∈ Icc smin smax, ∀ t ∈ Icc smin smax, 0 ≤
+        ((s : ℝ) ^ (-a) * t ^ (-b) - t ^ (-a) * s ^ (-b)) * ((t : ℝ) ^ (-h) - s ^ (-h)) := by
+      intro s hs t ht
+      rcases eq_or_ne s t with rfl | hst
+      · simp
+      · exact (key s hs t ht hst).le
+    have h1 : smin ∈ Icc smin smax := mem_Icc.2 ⟨le_rfl, hlt.le⟩
+    have h2 : smax ∈ Icc smin smax := mem_Icc.2 ⟨hlt.le, le_rfl⟩
+    exact sum_pos' (fun s hs => sum_nonneg fun t ht => hnn s hs t ht)
+      ⟨smin, h1, sum_pos' (fun t ht => hnn smin h1 t ht) ⟨smax, h2, key smin h1 smax h2 hlt.ne⟩⟩
+  have hexp : ∀ s ∈ Icc smin smax, ∀ t ∈ Icc smin smax,
+      ((s : ℝ) ^ (-a) * t ^ (-b) - t ^ (-a) * s ^ (-b)) * ((t : ℝ) ^ (-h) - s ^ (-h)) =
+        (s : ℝ) ^ (-a) * t ^ (-(b + h)) + s ^ (-(b + h)) * t ^ (-a) -
+          (s ^ (-(a + h)) * t ^ (-b) + s ^ (-b) * t ^ (-(a + h))) := by
+    intro s hs t ht
+    simp only [neg_add, Real.rpow_add (hpos s hs), Real.rpow_add (hpos t ht)]
+    ring
+  rw [sum_congr rfl fun s hs => sum_congr rfl fun t ht => hexp s hs t ht] at hsum
+  simp only [sum_sub_distrib, sum_add_distrib, ← sum_mul_sum] at hsum
+  linarith [mul_comm (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-(b + h)))
+    (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-a)), mul_comm (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-b))
+    (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-(a + h)))]
+
+/-- **The exponent of the sizes** (`beta:similar`): the communities are more similar to each other in
+size for larger `β`, in the sense that two sizes drawn independently from the power law are equal
+with a larger probability. The paper does not say how it measures similarity. -/
+theorem sum_rpow_div_sq_lt {smin smax : ℕ} (h0 : 0 < smin) (hlt : smin < smax) {β β' : ℝ}
+    (hβ : 0 ≤ β) (hββ' : β < β') :
+    (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β)) ^ 2) / (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β)) ^ 2 <
+      (∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-β')) ^ 2) /
+        (∑ s ∈ Icc smin smax, (s : ℝ) ^ (-β')) ^ 2 := by
+  set Z : ℝ → ℝ := fun a => ∑ s ∈ Icc smin smax, (s : ℝ) ^ (-a) with hZ
+  have hs : ∀ s ∈ Icc smin smax, (0 : ℝ) < s := fun s hs => by
+    exact_mod_cast h0.trans_le (mem_Icc.1 hs).1
+  have hpos : ∀ a, 0 < Z a := fun a => sum_pos (fun s h => Real.rpow_pos_of_pos (hs s h) _)
+    ⟨smin, mem_Icc.2 ⟨le_rfl, hlt.le⟩⟩
+  have hsq : ∀ a, ∑ s ∈ Icc smin smax, ((s : ℝ) ^ (-a)) ^ 2 = Z (2 * a) := fun a =>
+    sum_congr rfl fun s h => by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (hs s h).le]
+      congr 1
+      push_cast
+      ring
+  rw [hsq, hsq]
+  change Z (2 * β) / Z β ^ 2 < Z (2 * β') / Z β' ^ 2
+  have hh : 0 < β' - β := by linarith
+  -- the ratios `Z(a + h) / Z(a)` at `β`, `2 β` and `2 β + h`, where `h = β' - β`
+  have h1 : Z β' * Z (2 * β) ≤ Z β * Z (2 * β + (β' - β)) := by
+    rcases hβ.eq_or_lt with rfl | hβ0
+    · simp [mul_comm]
+    · have := sum_rpow_mul_sum_rpow_lt h0 hlt (a := β) (b := 2 * β) (by linarith) hh
+      rw [add_sub_cancel] at this
+      exact this.le
+  have h2 : Z (2 * β + (β' - β)) * Z (2 * β + (β' - β)) < Z (2 * β) * Z (2 * β') := by
+    have := sum_rpow_mul_sum_rpow_lt h0 hlt (a := 2 * β) (b := 2 * β + (β' - β)) (by linarith) hh
+    rwa [show 2 * β + (β' - β) + (β' - β) = 2 * β' by ring] at this
+  rw [div_lt_div_iff₀ (pow_pos (hpos _) 2) (pow_pos (hpos _) 2)]
+  have h3 : (Z β' * Z (2 * β)) ^ 2 ≤ (Z β * Z (2 * β + (β' - β))) ^ 2 :=
+    pow_le_pow_left₀ (mul_pos (hpos _) (hpos _)).le h1 2
+  have h4 : 0 < Z (2 * β) := hpos _
+  have h5 : 0 < Z β ^ 2 := pow_pos (hpos _) 2
+  have h6 : Z (2 * β) * (Z (2 * β) * Z β' ^ 2) < Z (2 * β) * (Z (2 * β') * Z β ^ 2) := by
+    nlinarith
+  exact lt_of_mul_lt_mul_left h6 h4.le
 
 end Lfr
