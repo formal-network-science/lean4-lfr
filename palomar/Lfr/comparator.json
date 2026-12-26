@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Lfr.Challenge",
+  "solution_module": "Lfr.Solution",
+  "theorem_names": [
+    "LfrChallenge.gn_expected_degrees",
+    "LfrChallenge.gn_fluctuation",
+    "LfrChallenge.step1_extremes",
+    "LfrChallenge.step1_configuration",
+    "LfrChallenge.step3_included",
+    "LfrChallenge.step3_not_ensured",
+    "LfrChallenge.step4_stops",
+    "LfrChallenge.step4_result",
+    "LfrChallenge.step4_stops_iff",
+    "LfrChallenge.step4_admissible_iff",
+    "LfrChallenge.step4_may_fail",
+    "LfrChallenge.step5_degrees",
+    "LfrChallenge.step5_reaches",
+    "LfrChallenge.step5_reaches_simple",
+    "LfrChallenge.step5_approximation",
+    "LfrChallenge.step5_not_ensured",
+    "LfrChallenge.mixing_values",
+    "LfrChallenge.mixing_delta",
+    "LfrChallenge.mixing_delta_occurs",
+    "LfrChallenge.strong_iff",
+    "LfrChallenge.resolution_limit",
+    "LfrChallenge.sizes_concentrate"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
