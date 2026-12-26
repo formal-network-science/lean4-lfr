@@ -18,6 +18,6 @@ Models with Fixed Degree Sequences*, SIAM Review 60, 315–355 (2018),
 Both are proved from the theorems of
 [lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018). The proof of the first is
 the source's. For the second the source refers to Taylor (1981) and other works, and the proof is the
-exchange argument of [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012),
+exchange argument of [lean4-netsci](https://github.com/formal-network-science/lean4-netsci),
 which formalizes Taylor's theorem. They are used in `Lfr/Benchmark/Rewiring.lean`: a rewiring step of the paper's step 5 is a double
 edge swap, so rewiring steps lead to every network with the same degrees.

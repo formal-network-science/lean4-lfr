@@ -9,7 +9,6 @@ public meta import Lean.DocString
 -- paper's definitions under the library's names. Generate the lines of this repository with
 --   { find Lfr -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
-import all Fosdick2018.Basic.LinearAlgebra.MatrixPositive
 import all Fosdick2018.Defs
 import all Fosdick2018.Graph.Basic
 import all Fosdick2018.Graph.Paths
@@ -28,8 +27,9 @@ import all MarkovChains.Period.Basic
 import all MarkovChains.PerronFrobenius.Basic
 import all MarkovChains.Reversible.Basic
 import all MarkovChains.Stationary.Basic
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
 import all NetworkScience.Multigraph.Basic
-import all Peixoto2012.External.Taylor1981.Basic
 import all Lfr.Basic.Algebra.PowersetProd
 import all Lfr.Basic.Analysis.SumRpow
 import all Lfr.Benchmark.Assignment
@@ -79,7 +79,7 @@ namespace Audit
 /-- The results from prior work, with a short label: the theorems proved in `External/`, here or in
 a library this repository requires. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("Taylor 1981, switchings of simple graphs", ``External.Taylor1981.switching_connected),
+  [("Taylor 1981, switchings of simple graphs", ``SimpleGraph.reflTransGen_switchStep),
    ("Fosdick et al. 2018, Lemma 2.4", ``External.Fosdick2018.swaps_connect),
    ("Fosdick et al. 2018, Lemma 2.11", ``External.Fosdick2018.swaps_connect_simple)]
 
@@ -153,7 +153,7 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 /-- The roots of the modules that the audit covers: this repository's and those of the libraries it
 requires. -/
 meta def libraryRoots : List Name :=
-  [`NetworkScience, `MarkovChains, `Peixoto2012, `Fosdick2018, `Lfr]
+  [`NetworkScience, `MarkovChains, `Fosdick2018, `Lfr]
 
 /-- Whether `m` is a module of the libraries: under one of `libraryRoots`, but not a Challenge. -/
 meta def isLibraryModule (m : Name) : Bool :=

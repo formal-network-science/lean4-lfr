@@ -86,7 +86,7 @@ the proof follows it (Section 7 there).
 - [Mathlib](https://github.com/leanprover-community/mathlib4).
 - [lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018): double edge swaps
   connect the networks with given degrees. It is used in proofs only. Its theorem on simple graphs comes from
-  [lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012).
+  [lean4-netsci](https://github.com/formal-network-science/lean4-netsci), the root library of the collection.
 
 ## Palomar
 

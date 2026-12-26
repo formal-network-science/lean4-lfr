@@ -11,8 +11,8 @@ the same degrees, and through simple graphs from a simple graph to a simple grap
 proved from the theorems of
 [lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018). For simple graphs the
 source refers to Taylor (1981) and other works, and the proof is the exchange argument of
-[lean4-peixoto2012](https://github.com/formal-network-science/lean4-peixoto2012), which formalizes
-Taylor's theorem. -/
+[lean4-netsci](https://github.com/formal-network-science/lean4-netsci), which formalizes Taylor's
+theorem. -/
 
 @[expose] public section
 

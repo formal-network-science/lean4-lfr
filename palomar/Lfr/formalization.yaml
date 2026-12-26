@@ -67,7 +67,7 @@ sources:
       degrees, used for the rewiring of step 5 and proved in
       https://github.com/formal-network-science/lean4-fosdick2018: the first by the source's argument,
       the second, for which the source refers to Taylor (1981) and other works, by an exchange argument from
-      https://github.com/formal-network-science/lean4-peixoto2012. The source is later than the paper.
+      https://github.com/formal-network-science/lean4-netsci. The source is later than the paper.
 
 related_formalizations:
   - id: "https://github.com/formal-network-science/lean4-fosdick2018"

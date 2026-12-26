@@ -43,7 +43,7 @@ its Section III.
 | Result | Where it is used | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
 | Double edge swaps lead from a loopy multigraph to every other with the same degrees | step 5, what the rewiring reaches | Fosdick, Larremore, Nishimura, Ugander 2018, Lemma 2.4 | [`External.Fosdick2018.swaps_connect`](../../Lfr/External/Fosdick2018/Basic.lean#L27) | the source's, from lean4-fosdick2018 |
-| The same through simple graphs | step 5 | the same, Lemma 2.11, which refers to Taylor 1981 and other works for the proof | [`External.Fosdick2018.swaps_connect_simple`](../../Lfr/External/Fosdick2018/Basic.lean#L37) | an exchange argument, from lean4-fosdick2018, which takes it from the formalization of Taylor's theorem in lean4-peixoto2012 |
+| The same through simple graphs | step 5 | the same, Lemma 2.11, which refers to Taylor 1981 and other works for the proof | [`External.Fosdick2018.swaps_connect_simple`](../../Lfr/External/Fosdick2018/Basic.lean#L37) | an exchange argument, from lean4-fosdick2018, which takes it from the formalization of Taylor's theorem in lean4-netsci |
 
 The paper uses neither: it says that rewiring steps change the split between internal and external
 degree, without an argument that they can reach the desired one. The survey of Fosdick et al. is later
