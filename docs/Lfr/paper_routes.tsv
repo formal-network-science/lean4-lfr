@@ -1,0 +1,43 @@
+# label	environment	proved	cited statements
+# Lancichinetti, Fortunato, Radicchi 2008 has no theorem environment, no numbered equation and no
+# proof: every claim is stated in running text (arXiv 0805.4770), so every row is written by hand and
+# every label is a name given here. "proved" is 1 when the paper gives an argument, 0 when it asserts
+# the claim. "cited" lists the earlier claims that the argument uses.
+# Section I: the benchmark of Girvan and Newman.
+gn:expected	claim	0	
+gn:share	claim	0	
+gn:fluctuation	claim	0	
+# Section II: the steps of the construction.
+step1:extremes	claim	0	
+step1:configuration	claim	0	
+step2:mixing	claim	0	
+step3:sum	claim	0	
+step3:included	claim	0	
+step4:stops	claim	0	
+step4:may-fail	claim	0	
+step5:degrees	claim	0	
+step5:approximation	claim	0	
+# Section II: the size of the graphs and the mu-values.
+links	claim	0	
+mu:values	claim	0	
+mu:separated	claim	0	
+mu:delta	claim	1	mu:values
+# Section III: the tests.
+mu:strong	claim	0	
+resolution	claim	0	
+beta:similar	claim	0	
+# Statements of the formalization that the paper does not make: what a claim of the paper needs, or an
+# instance that shows where it fails.
+step1:integers	added	0	
+step1:parity	added	0	
+step3:not-ensured	added	0	
+step4:result	added	0	
+step4:converges-iff	added	0	
+step4:admissible	added	0	
+step5:reaches	added	0	
+step5:reaches-simple	added	0	
+step5:ratio	added	0	
+step5:splits	added	0	
+step5:two-communities	added	0	
+step5:not-ensured	added	0	
+mu:delta-occurs	added	0	

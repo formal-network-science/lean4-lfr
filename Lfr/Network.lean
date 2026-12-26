@@ -77,8 +77,8 @@ theorem internalDegree_eq_one_sub_mixing_mul (G : Network V) (c : V → C) (i : 
   push_cast
   ring
 
-/-- The ratio of the external to the internal degree is `μ / (1 - μ)`, not `μ`, for a node with
-`μ`-value `μ` (step 5 calls this ratio the desired share `μ`). -/
+/-- **The ratio of the external to the internal degree** (`step5:ratio`) is `μ / (1 - μ)` for a node with
+`μ`-value `μ`. Step 5 of the paper calls this ratio the desired share `μ`. -/
 theorem externalDegree_div_internalDegree {G : Network V} {c : V → C} {i : V}
     (h : 0 < degree G i) :
     (externalDegree G c i : ℝ) / internalDegree G c i = mixing G c i / (1 - mixing G c i) := by

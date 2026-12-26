@@ -136,8 +136,8 @@ theorem existsUnique_powerLawMean_eq (hγ : 1 ≤ γ) (hm : 0 < m) (hmb : m < b)
 noncomputable def discretePowerLawMean (γ : ℝ) (kmin kmax : ℕ) : ℝ :=
   (∑ k ∈ Finset.Icc kmin kmax, (k : ℝ) * (k : ℝ) ^ (-γ)) / ∑ k ∈ Finset.Icc kmin kmax, (k : ℝ) ^ (-γ)
 
-/-- With integer extremes the average degree cannot be prescribed exactly: the averages that a power
-law on integers can have are countably many. -/
+/-- **Integer degrees** (`step1:integers`): with integer extremes the average degree cannot be prescribed
+exactly, since the averages that a power law on integers can have are countably many. -/
 theorem countable_discretePowerLawMean (γ : ℝ) :
     {m : ℝ | ∃ kmin kmax : ℕ, discretePowerLawMean γ kmin kmax = m}.Countable := by
   refine (countable_range fun p : ℕ × ℕ => discretePowerLawMean γ p.1 p.2).mono ?_

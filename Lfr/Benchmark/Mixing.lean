@@ -32,15 +32,13 @@ theorem one_div_le_abs_mixing_sub {G H : Network V} {c c' : V → C} {i : V}
     rw [show (externalDegree G c i : ℝ) = externalDegree H c' i by exact_mod_cast h']
   exact_mod_cast Int.one_le_abs hne'
 
-theorem mixing_nonneg (G : Network V) (c : V → C) (i : V) : 0 ≤ mixing G c i := by
-  unfold mixing; positivity
-
 theorem mixing_le_one (G : Network V) (c : V → C) (i : V) : mixing G c i ≤ 1 :=
   div_le_one_of_le₀ (by exact_mod_cast externalDegree_le G c i) (Nat.cast_nonneg _)
 
 /-- **When the distribution of the `μ`-values is a `δ`-function** (`mu:delta`): a common value `μ` of all
-nodes is a fraction `j / g` with the greatest common divisor `g` of the degrees. The paper says that
-the distribution cannot be a `δ`-function; it can, for these values (`mu:delta-occurs`). -/
+nodes is a fraction `j / g` with the greatest common divisor `g` of the degrees, since it is one of
+the possible values `j / k` at every node. The paper concludes from the possible values that the
+distribution cannot be a `δ`-function; it can, for these fractions (`mu:delta-occurs`). -/
 theorem exists_eq_div_gcd [Fintype V] [Nonempty V] {G : Network V} {c : V → C} {μ : ℝ}
     (hG : ∀ i, 0 < degree G i) (h : ∀ i, mixing G c i = μ) :
     ∃ j ≤ univ.gcd (degree G), μ = j / univ.gcd (degree G) := by
@@ -48,17 +46,24 @@ theorem exists_eq_div_gcd [Fintype V] [Nonempty V] {G : Network V} {c : V → C}
   set g := univ.gcd (degree G) with hg
   have hg0 : 0 < g := Nat.pos_of_ne_zero fun h0 =>
     (hG i).ne' (Finset.gcd_eq_zero_iff.1 h0 i (mem_univ i))
-  set q : ℚ := externalDegree G c i / degree G i with hq
-  have hqμ : (q : ℝ) = μ := by rw [← h i, mixing, hq]; push_cast; rfl
-  -- the denominator of `μ` divides every degree
+  -- `μ` is one of the possible values at every node
+  have hval : ∀ j, ∃ a : ℕ, a ≤ degree G j ∧ μ = a / degree G j := fun j => by
+    obtain ⟨a, ha, h'⟩ := exists_mixing_eq G c j
+    exact ⟨a, ha, (h j).symm.trans h'⟩
+  obtain ⟨a, ha, hμ⟩ := hval i
+  set q : ℚ := a / degree G i with hq
+  have hqμ : (q : ℝ) = μ := by rw [hμ, hq]; push_cast; rfl
+  -- so its denominator divides every degree
   have hdvd : ∀ j, q.den ∣ degree G j := by
     intro j
-    have hj := externalDegree_eq_mixing_mul G c j
-    rw [h j, ← hqμ] at hj
-    have hj' : (externalDegree G c j : ℚ) = q * degree G j := by exact_mod_cast hj
-    have h2 : (q.den : ℤ) * externalDegree G c j = q.num * degree G j := by
-      have h3 : (q.den : ℚ) * externalDegree G c j = q.num * degree G j := by
-        rw [hj', ← mul_assoc, mul_comm (q.den : ℚ) q, Rat.mul_den_eq_num]
+    obtain ⟨b, -, hb⟩ := hval j
+    have hj : (degree G j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (hG j).ne'
+    have hb' : (b : ℚ) = q * degree G j := by
+      rw [← hqμ, eq_div_iff hj] at hb
+      exact_mod_cast hb.symm
+    have h2 : (q.den : ℤ) * b = q.num * degree G j := by
+      have h3 : (q.den : ℚ) * b = q.num * degree G j := by
+        rw [hb', ← mul_assoc, mul_comm (q.den : ℚ) q, Rat.mul_den_eq_num]
       exact_mod_cast h3
     have h4 : (q.den : ℤ) ∣ q.num * degree G j := ⟨_, h2.symm⟩
     have h5 : IsCoprime (q.den : ℤ) q.num := by
@@ -68,7 +73,7 @@ theorem exists_eq_div_gcd [Fintype V] [Nonempty V] {G : Network V} {c : V → C}
   obtain ⟨m, hm⟩ : q.den ∣ g := Finset.dvd_gcd fun j _ => hdvd j
   have hq0 : 0 ≤ q := by positivity
   have hgR : (0 : ℝ) < g := by exact_mod_cast hg0
-  have hval : μ * g = (q.num.toNat * m : ℕ) := by
+  have hprod : μ * g = (q.num.toNat * m : ℕ) := by
     have h1 : (q.num.toNat : ℤ) = q.num := Int.toNat_of_nonneg (Rat.num_nonneg.2 hq0)
     have h2 : (q.num.toNat : ℚ) = q.num := by exact_mod_cast h1
     have h3 : q * g = (q.num.toNat * m : ℕ) := by
@@ -77,9 +82,9 @@ theorem exists_eq_div_gcd [Fintype V] [Nonempty V] {G : Network V} {c : V → C}
       rw [h2, ← mul_assoc, Rat.mul_den_eq_num]
     rw [← hqμ]
     exact_mod_cast h3
-  refine ⟨q.num.toNat * m, ?_, (eq_div_iff hgR.ne').2 hval⟩
+  refine ⟨q.num.toNat * m, ?_, (eq_div_iff hgR.ne').2 hprod⟩
   have h1 : μ * g ≤ 1 * g := mul_le_mul_of_nonneg_right (h i ▸ mixing_le_one G c i) hgR.le
-  rw [hval, one_mul] at h1
+  rw [hprod, one_mul] at h1
   exact_mod_cast h1
 
 /-- **The distribution of the `μ`-values can be a `δ`-function** (`mu:delta-occurs`): in the cycle on four
