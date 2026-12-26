@@ -1,0 +1,278 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Lancichinetti, Fortunato, Radicchi 2008: the LFR benchmark"
+  description: >-
+    A Lean 4 formalization of Lancichinetti, Fortunato and Radicchi, "Benchmark graphs for testing
+    community detection algorithms" (Phys. Rev. E 78, 046110, 2008), which introduces the LFR
+    benchmark: random graphs with planted communities, whose degrees and community sizes follow
+    power laws and whose nodes share a fraction mu of their links with other communities. The paper
+    has no theorem and no proof; its mathematical claims, made in running text, are stated precisely
+    and proved.
+
+
+    Proved: the random procedure that assigns the nodes to the communities stops with probability 1 if
+    and only if some assignment satisfies its constraints, and this holds exactly when, for each t,
+    the communities of size above t have room for the nodes of internal degree at least t; the
+    probability that the procedure is still running then decays geometrically. Rewiring steps keep
+    the degrees and lead to every network with the same degrees; they can bring the share of every
+    node of degree k within 1/k of mu when no community has about half of the external link ends. Also
+    proved: the choice of the extreme degrees, the configuration model, the expected degrees in the
+    benchmark of Girvan and Newman, the possible values of the shares, the threshold mu = 1/2 for
+    communities in the strong sense, and benchmark graphs that show the resolution limit of
+    modularity at arbitrarily small mu.
+
+
+    Apart from two slips of wording, one claim is false as worded, that the shares cannot all be equal, and
+    two need a condition that the paper does not state: that every node fits in some community, and that the rewiring brings the shares
+    near mu. They are proved in a corrected form, next to an instance that shows what fails. The
+    experiments and the computing times of the paper are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["physics.soc-ph", "cs.SI", "math.CO", "math.PR"]
+  msc2020: ["05C82", "91D30", "05C80", "05C07", "60J10"]
+
+sources:
+  - title: "Benchmark graphs for testing community detection algorithms"
+    authors:
+      - "Andrea Lancichinetti"
+      - "Santo Fortunato"
+      - "Filippo Radicchi"
+    id: "doi:10.1103/PhysRevE.78.046110"
+    type: "article"
+    location: "Phys. Rev. E 78, 046110 (2008); arXiv:0805.4770"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The paper gives a reason for one of its claims, on the distribution of the mu-values, and the
+      proof follows it. The other proofs are the formalization's own.
+  - title: "Configuring random graph models with fixed degree sequences"
+    authors:
+      - "Bailey K. Fosdick"
+      - "Daniel B. Larremore"
+      - "Joel Nishimura"
+      - "Johan Ugander"
+    id: "doi:10.1137/16M1087175"
+    type: "article"
+    location: "SIAM Review 60, 315 (2018); arXiv:1608.00607"
+    relationship: "background"
+    note: >-
+      Lemmas 2.4 and 2.11, double edge swaps connect the networks and the simple graphs with given
+      degrees, used for the rewiring of step 5 and proved in
+      https://github.com/formal-network-science/lean4-fosdick2018: the first by the source's argument,
+      the second, for which the source refers to Taylor (1981) and other works, by an exchange argument from
+      https://github.com/formal-network-science/lean4-peixoto2012. The source is later than the paper.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-fosdick2018"
+    relationship: "other"
+    note: >-
+      By the same maintainer. Its theorems on double edge swaps are used in the proofs. It does not
+      treat the LFR benchmark.
+
+status:
+  scope: >-
+    The mathematical claims that the paper makes about its benchmark are formalized and proved: the
+    expected degrees in the benchmark of Girvan and Newman (Section I); the degrees, the sizes, the
+    assignment of the nodes to the communities, the rewiring and the possible mu-values (Section II);
+    and, of Section III, the threshold for communities in the strong sense, the resolution limit of
+    modularity on the benchmark, and the effect of the exponent of the sizes on their similarity. Not formalized: the
+    computing times, the bell shape of the distribution of the mu-values, the tests of modularity
+    optimization and of the Potts model, and the broad distributions observed in real networks, which are observations or measurements; the
+    remark that the nodes of the benchmark of Girvan and Newman have approximately the same degree; and the
+    cited facts on resilience, percolation and epidemic spreading. The works that the paper cites give definitions or context; none of
+    their theorems is used in an argument of the paper.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version
+        4.8.3: a main session that wrote the inventory, the statements, the proofs and the documents,
+        and sub-agents of the same model that checked the statements, the report and its account of the
+        literature.
+      cost:
+        wall_time: "0.76 h"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the
+    documents. No person has reviewed the proofs. See docs/Lfr/CREDITS.md in the repository at the
+    submitted commit.
+
+fidelity:
+  divergences: >-
+    Corrections. (1) The paper says that smin > kmin and smax > kmax ensure that a node of any degree
+    can be included in some community. This holds when smax is the size of a community
+    (step3_included), and can fail when it is only the cutoff of the distribution
+    (step3_not_ensured). (2) It says that rewiring sets the
+    ratio between external and internal degree to mu with good approximation. For the mu of its step 2,
+    that ratio is mu / (1 - mu); the statements are about the share of the external links. The
+    approximation, within 1/k for a node of degree k, is proved when the internal degrees are at least
+    2 and at least 2 less than the sizes of the communities and no community has about half of the
+    external link ends (step5_approximation); without the last condition the error can be mu/2
+    (step5_not_ensured). (3) It says that the distribution of the mu-values cannot be a delta
+    function. It can be one only at a fraction j/g, with g the greatest common divisor of the degrees
+    (mixing_delta), and this happens (mixing_delta_occurs).
+    Readings. A network is a finite multiset of links, in which self-loops, counted twice in the
+    degree and internal, and multiple links are allowed, as the configuration model produces them;
+    the network of step5_approximation has no self-loops but may have multiple links. The comparison
+    for kout < 8 is about expected degrees (gn_expected_degrees, gn_fluctuation). The choice of the
+    extreme degrees is stated for the continuous power law. The configuration model needs an even sum of
+    degrees. The assignment procedure compares the size with the internal degree at every step, kicks
+    a node out of a complete community at every step, and allows every rule for the choice of the homeless
+    node that depends on the number of steps and the current state; its fast convergence is a
+    geometric bound with constants that depend on the degrees and the sizes. The rewiring is the double
+    edge swap. The threshold mu = 1/2 of the strong sense is stated for equal mu-values (strong_iff) and,
+    away from 1/2, for values within 1/k of mu (strong_approx). "More similar in size" for a larger beta is the probability that two sizes, drawn
+    independently, are equal (sizes_similar); other measures can give another answer. The resolution limit
+    is shown on special instances, with equal degrees and equal sizes (resolution_limit). Proofs: the paper gives a reason for one claim, and the proof of mixing_delta
+    follows it.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent, two checks: the statements against the paper"
+    - "Claude Opus 5.6 sub-agent: the report's findings, the statements and the account of the literature against the paper and the sources"
+  notes: >-
+    Independent agents checked the statements against the paper, looked for vacuous or misstated
+    theorems, recomputed the examples outside Lean, and checked the report's findings and its
+    literature. No person has reviewed the work.
+
+alignment:
+  namespace: "LfrChallenge"
+  statements:
+    - source: "Section I, the benchmark of Girvan and Newman"
+      lean: "LfrChallenge.gn_expected_degrees"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "a node has on average 16 - kout links inside its group and kout outside"
+    - source: "Section I, kout < 8"
+      lean: "LfrChallenge.gn_fluctuation"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for 0 < kout < 8, each node has more links outside its group than inside with positive probability"
+    - source: "Section II, step 1, the extremes of the degrees"
+      lean: "LfrChallenge.step1_extremes"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for an exponent at least 1, exactly one lower extreme gives the power law a prescribed mean below the upper one"
+    - source: "Section II, step 1, the configuration model"
+      lean: "LfrChallenge.step1_configuration"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "the stubs can be joined if and only if the sum of the degrees is even, and joining them keeps the degrees"
+    - source: "Section II, step 3, a node of any degree"
+      lean: "LfrChallenge.step3_included"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "a community of size smax can include every node, smax being the size of a community"
+    - source: "Section II, step 3, a node of any degree, the correction"
+      lean: "LfrChallenge.step3_not_ensured"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for every mu < 1, a simple graph and sizes that meet the conditions, with a node that fits in no community"
+    - source: "Section II, step 4, convergence"
+      lean: "LfrChallenge.step4_stops"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "the probability that the procedure has not stopped decays geometrically if some assignment satisfies the constraints"
+    - source: "Section II, step 4, the result"
+      lean: "LfrChallenge.step4_result"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "when the procedure stops, the assignment satisfies the constraints"
+    - source: "Section II, step 4, when it converges"
+      lean: "LfrChallenge.step4_stops_iff"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "the procedure stops with probability 1 if and only if some assignment satisfies the constraints"
+    - source: "Section II, step 4, when the constraints can be satisfied"
+      lean: "LfrChallenge.step4_admissible_iff"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for each t, the communities of size above t have room for the nodes of internal degree at least t"
+    - source: "Section II, step 4, instances without convergence"
+      lean: "LfrChallenge.step4_may_fail"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "an instance that meets every condition of the paper, on which the procedure never stops"
+    - source: "Section II, step 5, the degrees"
+      lean: "LfrChallenge.step5_degrees"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "a rewiring step keeps all degrees"
+    - source: "Section II, step 5, what the rewiring reaches"
+      lean: "LfrChallenge.step5_reaches"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "rewiring steps lead to every network with the same degrees"
+    - source: "Section II, step 5, through simple graphs"
+      lean: "LfrChallenge.step5_reaches_simple"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "rewiring steps lead through simple graphs to every simple graph with the same degrees"
+    - source: "Section II, step 5, good approximation"
+      lean: "LfrChallenge.step5_approximation"
+      module: "Lfr.Challenge"
+      status: "proved, in corrected form"
+      note: "every mu-value within 1/k of mu, under conditions on the internal degrees and the volumes"
+    - source: "Section II, step 5, good approximation, the correction"
+      lean: "LfrChallenge.step5_not_ensured"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "with two communities of unequal volume some mu-value is off by at least mu/2, for arbitrarily large degrees"
+    - source: "Section II, the possible mu-values"
+      lean: "LfrChallenge.mixing_values"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "those of a node of degree k are among the fractions j/k, and different ones are at least 1/k apart"
+    - source: "Section II, the distribution of the mu-values"
+      lean: "LfrChallenge.mixing_delta"
+      module: "Lfr.Challenge"
+      status: "proved, in corrected form"
+      note: "all mu-values can be equal only to a fraction j/g, with g the greatest common divisor of the degrees"
+    - source: "Section II, the distribution of the mu-values, the correction"
+      lean: "LfrChallenge.mixing_delta_occurs"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "a cycle on eight nodes with two communities, in which all mu-values are 1/2"
+    - source: "Section III, communities in the strong sense"
+      lean: "LfrChallenge.strong_iff"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "when all mu-values are mu, the communities are defined in the strong sense if and only if mu < 1/2"
+    - source: "Section III, communities in the strong sense, approximate mu-values"
+      lean: "LfrChallenge.strong_approx"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for mu-values within 1/k of mu, the communities are defined in the strong sense if (1 - 2 mu) k > 2 for every node, and are not if (2 mu - 1) k > 2 for some node"
+    - source: "Section III, the resolution limit"
+      lean: "LfrChallenge.resolution_limit"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "for arbitrarily small mu, benchmark graphs whose natural partition has a smaller modularity than one that merges communities"
+    - source: "Section III, larger beta"
+      lean: "LfrChallenge.sizes_similar"
+      module: "Lfr.Challenge"
+      status: "proved"
+      note: "two sizes drawn independently from the power law are equal with a probability that grows with beta"
+
+acknowledgements: >-
+  Mathlib (finite sums, Hall's theorem, power functions and integrals, simple graphs).
+  lean4-fosdick2018 (https://github.com/formal-network-science/lean4-fosdick2018): double edge swaps
+  connect the networks with given degrees.
