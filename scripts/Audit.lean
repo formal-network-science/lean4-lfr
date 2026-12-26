@@ -4,7 +4,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): the modules of the required
--- libraries that this repository uses, every module of `Lfr/` (`External/` and the paper's
+-- libraries that this repository uses, every module of `Lfr/` (`Basic/`, `External/` and the paper's
 -- library) and the paper's Solution in `palomar/`, but no Challenge, which holds a copy of the
 -- paper's definitions under the library's names. Generate the lines of this repository with
 --   { find Lfr -name '*.lean'; cd palomar && find . -name Solution.lean; } |
@@ -30,6 +30,8 @@ import all MarkovChains.Reversible.Basic
 import all MarkovChains.Stationary.Basic
 import all NetworkScience.Multigraph.Basic
 import all Peixoto2012.External.Taylor1981.Basic
+import all Lfr.Basic.Algebra.PowersetProd
+import all Lfr.Basic.Analysis.SumRpow
 import all Lfr.Benchmark.Assignment
 import all Lfr.Benchmark.Degrees
 import all Lfr.Benchmark.Mixing

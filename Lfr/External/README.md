@@ -1,12 +1,21 @@
-# The results the paper cites
+# The results that the formalization cites
 
-One directory per source, `Lfr/External/<Source>/`, with modules
-`Lfr.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
-statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `Lfr/Basic/` and the libraries
-this repository requires, never the paper's library.
+One directory per source, `Lfr/External/<Source>/`, with declarations in the namespace
+`External.<Source>`. Each result is stated in its source's terms and proved. The paper itself uses no
+cited theorem: its citations give definitions and context.
 
-A source that another repository of the collection already formalizes (lean4-netsci, a hub's
-library, or the repository of a paper) is not formalized again: its statement here is proved from
-that repository's theorem (lean4-netsci, docs/CONVENTIONS.md, Sections 4 and 6).
+## `Fosdick2018/`
+
+Bailey K. Fosdick, Daniel B. Larremore, Joel Nishimura and Johan Ugander, *Configuring Random Graph
+Models with Fixed Degree Sequences*, SIAM Review 60, 315–355 (2018),
+<https://doi.org/10.1137/16M1087175>.
+
+| Theorem | Source | Statement |
+| --- | --- | --- |
+| `swaps_connect` | Lemma 2.4, for vertex-labeled graphs | double edge swaps lead from a loopy multigraph to every other one with the same degrees |
+| `swaps_connect_simple` | Lemma 2.11, for vertex-labeled graphs | the same through simple graphs |
+
+Both are proved from the theorems of
+[lean4-fosdick2018](https://github.com/formal-network-science/lean4-fosdick2018), whose proofs are the
+source's. They are used in `Lfr/Benchmark/Rewiring.lean`: a rewiring step of the paper's step 5 is a double
+edge swap, so rewiring steps lead to every network with the same degrees.
